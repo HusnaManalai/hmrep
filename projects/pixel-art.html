@@ -4,412 +4,187 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <title>Into Pixels • Image to pixel art</title>
-    <link rel="icon" href="../images/pixel-star.svg" />
-    <link rel="stylesheet" href="../styles.css" />
-    <link
-      rel="stylesheet"
-      href="https://cdn.jsdelivr.net/npm/@fontsource/libertinus-sans@5/index.css"
-    />
     <style>
-      main section,
-      main section h2 {
-        margin: 0;
-      }
-      main section h2 {
-        font: bold 19px monospace;
-      }
-      #site-navigation {
-        padding: 24px 12px 0;
-      }
-      #site-navigation header.navbar {
-        display: block;
-        margin: 0 auto;
-      }
-
-      * {
-        box-sizing: border-box;
-      }
+      * { box-sizing: border-box; }
       body {
-        margin: 0;
-        background: #f7f7f7;
-        color: #111111;
-        font:
-          16px "Libertinus Sans",
-          Arial,
-          sans-serif;
+        margin: 0 auto;
+        width: min(1100px, 94%);
+        color: #161616;
+        background: white;
+        font: 15px/1.35 system-ui, sans-serif;
+        --gap: clamp(10px, 2vh, 22px);
+        --panel: clamp(290px, 29vw, 344px);
       }
-      main {
-        max-width: 1160px;
-        margin: auto;
-        padding: 38px 28px;
+      @font-face {
+        font-family: "Libertinus Sans";
+        src: local("Libertinus Sans"), url("https://cdn.jsdelivr.net/npm/@fontsource/libertinus-sans@5/files/libertinus-sans-latin-400-normal.woff2") format("woff2");
+        font-display: swap;
       }
-      main header,
-      .row,
-      button,
-      h2,
-      .tabs,
-      footer {
+      #site-navigation { padding: clamp(14px, 3.5vh, 36px) 0 8px; }
+      .main-nav {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 13px 27px;
+        font: 18px/1.1 "Libertinus Sans", Arial, sans-serif;
+      }
+      .main-nav a {
+        display: inline-block;
+        padding: .30em .9em;
+        border: 1px solid #444;
+        border-radius: 5px;
+        color: #222;
+        text-decoration: none;
+      }
+      .main-nav a:hover { background: #f2f2f2; }
+      main header, .row, .tabs, .check {
         display: flex;
         align-items: center;
+        justify-content: space-between;
         gap: 10px;
       }
-      main header,
-      .row,
-      footer {
-        justify-content: space-between;
-      }
-      main header {
-        margin-bottom: 26px;
-      }
-      main h1 {
-        display: flex;
-        align-items: center;
-        gap: 14px;
-        font: bold 32px monospace;
-        letter-spacing: -2px;
-        margin: 0;
-      }
-      svg {
-        width: 19px;
-        height: 19px;
-        fill: none;
-        stroke: currentColor;
-        stroke-width: 2;
-        stroke-linejoin: round;
-        stroke-linecap: round;
-      }
-      h1 svg {
-        width: 46px;
-        height: 46px;
-        stroke: none;
-      }
-      button,
-      input,
-      select {
-        color: inherit;
+      main header { margin: var(--gap) 0; }
+      h1, h2 { margin: 0; line-height: 1.15; }
+      h1 { font-size: clamp(24px, 2.6vw, 34px); letter-spacing: -.045em; }
+      h2 { font-size: 18px; font-weight: 600; }
+      button, select, input {
         font: inherit;
-      }
-      button,
-      select,
-      input[type="number"] {
-        background: white;
-        border: 2px solid;
-        border-radius: 9px;
-        padding: 10px;
-        font-weight: bold;
+        font-size: 14px;
+        color: inherit;
+        accent-color: black;
         min-width: 0;
       }
-      button,
-      select,
-      input[type="range"] {
-        cursor: pointer;
+      button, select, input[type=number] {
+        padding: 8px 13px;
+        border: 1px solid #ccc;
+        border-radius: 6px;
+        background: white;
       }
-      button {
-        justify-content: center;
-        padding: 12px 18px;
-        box-shadow: 2px 3px #111111;
-      }
-      button:hover {
-        filter: brightness(0.96);
-      }
-      button:active {
-        transform: translate(2px, 2px);
-        box-shadow: none;
-      }
-      .primary {
-        background: #111;
-        color: white;
-        border-color: #111;
-      }
-      .primary:hover {
-        background: #333;
-      }
+      button, select, input[type=range] { cursor: pointer; }
+      button { font-weight: 550; }
+      button:hover { background: #eee; }
+      .primary { color: white; background: #151515; border-color: #151515; }
+      .primary:hover { background: #383838; }
+      :focus-visible { outline: 2px solid #333; outline-offset: 2px; }
+      #error:empty { display: none; }
       article {
         display: grid;
-        align-items: start;
-        justify-content: center;
-        grid-template-columns: minmax(
-            0,
-            min(736px, max(388px, calc(var(--frame, 690px) + 46px)))
-          ) 344px;
-        gap: 24px;
-      }
-      section {
-        border: 2px solid;
-        background: white;
-        border-radius: 16px;
-        box-shadow: 4px 5px #111111;
-        padding: 21px;
-        min-width: 0;
-      }
-      aside {
-        display: grid;
-        gap: 21px;
-      }
-      h2 {
-        font: bold 19px monospace;
-        letter-spacing: -0.8px;
-        margin: 0;
-      }
-      h2 svg {
-        width: 21px;
-        height: 21px;
+        grid-template-columns: minmax(0, 1fr) var(--panel);
+        gap: clamp(20px, 4vw, 58px);
+        height: var(--available, 70vh);
+        max-height: 760px;
       }
       .editor {
-        display: flex;
-        flex-direction: column;
-        gap: 18px;
+        display: grid;
+        grid-template-rows: auto minmax(0, 1fr) auto auto;
+        gap: var(--gap);
+        min-width: 0;
       }
-      .tabs {
-        border: 2px solid;
-        background: #f8f8f8;
-        border-radius: 9px;
-        padding: 3px;
-        gap: 3px;
-      }
+      .tabs { gap: 20px; }
       .tabs button {
         border: 0;
-        box-shadow: none;
-        font-size: 13px;
+        border-bottom: 2px solid transparent;
+        border-radius: 0;
+        padding: 4px 0 7px;
         background: transparent;
-        padding: 8px 12px;
-        border-radius: 5px;
+        color: #666;
       }
-      .tabs button[aria-pressed="true"] {
-        background: #111;
-        color: white;
-      }
-      .tabs button[aria-pressed="false"]:hover {
-        background: #eeeeee;
+      .tabs [aria-pressed=true] { border-color: black; color: black; }
+      .viewport {
+        display: grid;
+        place-items: center;
+        min-height: 0;
+        min-width: 0;
+        container-type: size;
       }
       .stage {
         position: relative;
+        width: min(100cqw, calc(100cqh * var(--ratio, 1)));
+        aspect-ratio: var(--ratio, 1);
         overflow: hidden;
-        align-self: center;
-        width: min(100%, var(--frame, 690px));
-        aspect-ratio: var(--ratio, 4/3);
-        outline: 2px solid #111;
-        border-radius: 10px;
-        background: repeating-conic-gradient(#e7e7e7 0 25%, #f8f8f8 0 50%) 0
-          0/22px 22px;
+        background: repeating-conic-gradient(#eee 0 25%, #fafafa 0 50%) 0 0/18px 18px;
       }
-      .stage.over {
-        outline: 4px solid #111111;
+      .stage.over { outline: 2px dashed black; }
+      .stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+      #lines { pointer-events: none; }
+      .meta, .key, #count, small { font-size: 13px; color: #606060; }
+      #name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      #stats { flex-shrink: 0; }
+      .actions .primary { flex: 1; }
+      aside {
+        border-left: 1px solid #ddd;
+        padding-left: clamp(16px, 2.5vw, 32px);
+        display: grid;
+        grid-template-rows: auto minmax(0, 1fr);
+        min-height: 0;
+        gap: var(--gap);
       }
-      .stage canvas {
-        position: absolute;
-        inset: 0;
-        width: 100%;
-        height: 100%;
+      .field { margin-top: var(--gap); font-weight: 500; }
+      input[type=range] { width: 100%; margin: 10px 0 0; }
+      .dimensions { margin: 7px 0; }
+      .dimensions input { width: 44%; }
+      .check { justify-content: start; font-size: 13px; gap: 6px; }
+      .check input { margin: 0; }
+      aside section:last-child {
+        display: grid;
+        grid-template-rows: auto auto minmax(0, 1fr);
+        border-top: 1px solid #ddd;
+        padding-top: var(--gap);
+        min-height: 0;
       }
-      #lines {
-        pointer-events: none;
-      }
-      .meta,
-      small,
-      footer {
-        font: 13px monospace;
-        color: #555555;
-      }
-      .meta {
-        margin-top: -7px;
-        flex-wrap: wrap;
-      }
-      .actions button:last-child {
-        flex: 1;
-      }
-      .actions {
-        gap: 14px;
-      }
-      label,
-      .label {
-        font-weight: 600;
-        font-size: 14px;
-      }
-      .field {
-        margin-top: 19px;
-      }
-      .dimensions {
-        margin-top: 9px;
-      }
-      .dimensions input {
-        width: 42%;
-        font: bold 15px monospace;
-      }
-      input[type="range"] {
-        width: 100%;
-        accent-color: #111111;
-        margin: 14px 0 0;
-      }
-      output {
-        font: bold 14px monospace;
-        background: #eeeeee;
-        padding: 5px 9px;
-        border-radius: 6px;
-      }
-      select {
-        font-size: 14px;
-        padding: 8px;
-      }
-      #palette {
-        height: 182px;
-        overflow: auto;
-        margin-top: 9px;
-      }
+      .key { margin: 12px 0 4px; font-size: 11px; letter-spacing: .06em; }
+      #palette { overflow-y: auto; }
       .color {
         display: grid;
+        grid-template-columns: 21px 70px 1fr auto;
         align-items: center;
-        gap: 10px;
-        grid-template-columns: 24px 76px 1fr 58px;
         font: 13px monospace;
-        padding: 6px 2px;
+        gap: 10px;
+        padding: 5px 0;
       }
-      .color span:last-child {
-        text-align: right;
+      .chip { height: 21px; border-radius: 4px; border: 1px solid #0002; }
+      .bar { background: #f1f1f1; height: 5px; border-radius: 3px; }
+      .bar div { height: 100%; border-radius: inherit; }
+      .color span:last-child { text-align: right; min-width: 48px; }
+      @media (max-height: 660px) {
+        #site-navigation { padding: 6px 0; }
+        body { --gap: 8px; font-size: 14px; }
+        button, select, input[type=number] { padding: 5px 10px; }
+        h1 { font-size: 25px; }
       }
-      .chip {
-        height: 24px;
-        border-radius: 5px;
-        border: 1.5px solid #111111;
-      }
-      .bar {
-        height: 7px;
-        background: #eeeeee;
-        border-radius: 5px;
-      }
-      .bar div {
-        height: 100%;
-        border-radius: inherit;
-        box-shadow: inset 0 0 0 1px #0001;
-      }
-      .key {
-        margin-top: 18px;
-        font: 12px monospace;
-        color: #555555;
-      }
-      footer {
-        margin-top: 23px;
-        justify-content: center;
-        font-size: 12px;
-      }
-      #error {
-        color: #111111;
-      }
-      #error:empty {
-        display: none;
-      }
-      @media (max-width: 890px) {
-        article {
-          grid-template-columns: 1fr;
-        }
-        .editor {
-          width: min(100%, max(360px, calc(var(--frame, 690px) + 46px)));
-          justify-self: center;
-        }
-        aside {
-          grid-template-columns: 1fr 1fr;
-        }
-        main {
-          padding: 20px 14px;
-        }
-      }
-      @media (max-width: 680px) {
-        aside {
-          grid-template-columns: 1fr;
-        }
-        section {
-          padding: 14px;
-        }
-        h1 {
-          font-size: 21px;
-          gap: 5px;
-        }
-        h1 svg {
-          width: 31px;
-        }
-        button {
-          font-size: 13px;
-          padding: 10px;
-        }
-        .tabs button {
-          padding: 7px;
-          font-size: 12px;
-        }
-        .actions {
-          gap: 9px;
-        }
-        .meta {
-          font-size: 11px;
-        }
-        main header {
-          margin-bottom: 15px;
-        }
-        .editor {
-          gap: 13px;
-        }
-        footer {
-          text-align: center;
-        }
-      }
-      #site-navigation {
-        filter: grayscale(1);
-      }
-      #site-navigation a {
-        color: #111;
-      }
-      :focus-visible {
-        outline: 2px solid black;
-        outline-offset: 3px;
-      }
-      ::selection {
-        color: white;
-        background: black;
-      }
-      input,
-      select {
-        accent-color: black;
-        filter: grayscale(1);
-      }
-      #error {
-        font-weight: bold;
-      }
-      @media (max-width: 680px) {
-        main h1 {
-          font-size: 21px;
-          gap: 5px;
-        }
+      @media (max-width: 730px) {
+        body { width: 92%; font-size: 14px; }
+        .main-nav { font-size: 13px; gap: 1.5vw; }
+        .main-nav a { padding: .42em .48em; }
+        article { display: block; height: auto; max-height: none; }
+        .editor { grid-template-rows: auto min(45dvh, 80vw) auto auto; }
+        aside { padding: 18px 0; border: none; grid-template-rows: auto 230px; }
+        .meta { font-size: 11px; }
       }
     </style>
   </head>
   <body>
     <div id="site-navigation">
-      <a href="../projects.html">Back to Projects</a>
+      <nav class="main-nav" aria-label="Main navigation">
+        <a href="https://www.husnamanalai.com/index.html">Home</a>
+        <a href="https://www.husnamanalai.com/research.html">Research Notes</a>
+        <a href="https://www.husnamanalai.com/projects.html">Projects</a>
+        <a href="https://www.husnamanalai.com/notes.html">Notes</a>
+      </nav>
     </div>
-    <script src="../navigation.js"></script>
+    <script>
+      // Use the shared menu on the website and the links above in local previews.
+      if (location.protocol !== "file:") {
+        const menu = document.createElement("script");
+        menu.src = "../navigation.js";
+        document.head.append(menu);
+      }
+    </script>
     <main>
       <header>
-        <h1>
-          <svg
-            xmlns="http://www.w3.org/2000/svg"
-            viewBox="0 0 16 16"
-            shape-rendering="crispEdges"
-            aria-hidden="true"
-          >
-            <path
-              fill="#111"
-              d="M7 0h2v2h1v2h1v1h5v2h-1v1h-1v1h-1v1h-1v2h1v3h-2v-1H9v-1H7v1H5v1H3v-3h1v-2H3V9H2V8H1V7H0V5h5V4h1V2h1Z"
-            />
-            <path
-              fill="white"
-              d="M7 3h2v2h1v1h4v1h-1v1h-1v1h-1v3h1v1h-1v-1H9v-1H7v1H5v1H4v-1h1V9H4V8H3V7H2V6h4V5h1Z"
-            /></svg
-          >Into Pixels
-        </h1>
-        <button class="primary" id="upload">
-          <svg viewBox="0 0 24 24">
-            <path d="M12 16V3m-6 6 6-6 6 6M3 15v6h18v-6" /></svg
-          >Upload image</button
-        ><input
+        <h1>Into Pixels</h1>
+        <button class="primary" id="upload">Upload image</button>
+        <input
           hidden
           id="file"
           type="file"
@@ -425,34 +200,23 @@
               ><button id="original" aria-pressed="false">Original</button>
             </div>
           </div>
-          <div class="stage" id="stage">
-            <canvas id="preview" aria-label="Image preview"></canvas
-            ><canvas id="lines" aria-hidden="true"></canvas>
+          <div class="viewport">
+            <div class="stage" id="stage">
+              <canvas id="preview" aria-label="Image preview"></canvas>
+              <canvas id="lines" aria-hidden="true"></canvas>
+            </div>
           </div>
           <div class="row meta">
-            <span id="name">Sample · Evening sky</span><span id="stats"></span>
+            <span id="name">Photo by: Myself</span><span id="stats"></span>
           </div>
           <div class="row actions">
-            <button id="reset">
-              <svg viewBox="0 0 24 24">
-                <path d="M3 4v7h7M3 11a9 9 0 1 1 2 7" /></svg
-              >Reset</button
-            ><button class="primary" id="download">
-              <svg viewBox="0 0 24 24">
-                <path d="M12 3v13m-6-6 6 6 6-6M3 16v5h18v-5" /></svg
-              >Download PNG
-            </button>
+            <button id="reset">Reset</button>
+            <button class="primary" id="download">Download PNG</button>
           </div>
         </section>
         <aside>
           <section>
-            <h2>
-              <svg viewBox="0 0 24 24">
-                <path d="M2 6h6m4 0h10M2 18h10m4 0h6" />
-                <circle cx="10" cy="6" r="2.5" />
-                <circle cx="14" cy="18" r="2.5" /></svg
-              >Settings
-            </h2>
+            <h2>Settings</h2>
             <div class="field row">
               <label for="size">Pixel width</label><output id="value"></output>
             </div>
@@ -473,16 +237,9 @@
                 aria-label="Canvas height"
               />
             </div>
-            <label
-              style="
-                display: flex;
-                align-items: center;
-                gap: 6px;
-                margin-top: 12px;
-              "
-              ><input id="lock" type="checkbox" checked /> Keep photo
-              proportions</label
-            >
+            <label class="check">
+              <input id="lock" type="checkbox" checked /> Keep photo proportions
+            </label>
             <div class="field row">
               <label for="limit">Max colors</label
               ><select id="limit">
@@ -498,13 +255,7 @@
           </section>
           <section>
             <div class="row">
-              <h2>
-                <svg viewBox="0 0 24 24">
-                  <path
-                    d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"
-                  /></svg
-                >Color palette
-              </h2>
+              <h2>Color palette</h2>
               <output id="count"></output>
             </div>
             <div class="row key"><span>HEX COLOR</span><span>PIXELS</span></div>
@@ -512,10 +263,6 @@
           </section>
         </aside>
       </article>
-      <footer>
-        Drop an image onto the canvas or use Upload image. Images stay on your
-        device.
-      </footer>
     </main>
     <script>
       const $ = (id) => document.getElementById(id),
@@ -747,13 +494,7 @@
       function show() {
         const img = original ? source : result;
         const ratio = img.width / img.height;
-        const frame = Math.min(
-          690,
-          ratio * Math.min(560, window.innerHeight * 0.65),
-        );
-        const layout = $("stage").closest("article");
-        layout.style.setProperty("--frame", frame + "px");
-        layout.style.setProperty("--ratio", String(ratio));
+        $("stage").style.setProperty("--ratio", ratio);
         const c = $("preview"),
           l = $("lines");
         const bounds = $("stage").getBoundingClientRect();
@@ -881,8 +622,16 @@
       function startEditor() {
         controls.forEach((control) => (control.disabled = false));
         reset();
+        const layout = document.querySelector("article");
+        function fitWindow() {
+          const top = layout.getBoundingClientRect().top + window.scrollY;
+          const available = Math.max(340, window.innerHeight - top - 18);
+          layout.style.setProperty("--available", available + "px");
+        }
+        fitWindow();
         new ResizeObserver(show).observe($("stage"));
-        window.addEventListener("resize", show);
+        new ResizeObserver(fitWindow).observe($("site-navigation"));
+        window.addEventListener("resize", fitWindow);
       }
       samplePhoto.onload = () => {
         if (source) return;
@@ -894,8 +643,18 @@
           $("error").textContent =
             "Sample unavailable. Upload an image to get started.";
       };
-      // Change this path to choose a different sample photo.
-      samplePhoto.src = "../images/pixel-sample.webp";
+      // On the website use the ordinary image file.
+      // Local Chrome restricts canvas access to file URLs, so load a local copy as data.
+      if (location.protocol === "file:") {
+        const localSample = document.createElement("script");
+        localSample.src = "../images/pixel-sample-local.js";
+        localSample.onload = () => { samplePhoto.src = window.pixelSample; };
+        localSample.onerror = samplePhoto.onerror;
+        document.head.append(localSample);
+      } else {
+        samplePhoto.src = "../images/pixel-sample.webp";
+      }
     </script>
   </body>
 </html>
+
